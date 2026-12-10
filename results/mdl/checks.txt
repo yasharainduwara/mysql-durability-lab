@@ -1,0 +1,8 @@
+wait_timeout = 28800
+pymysql default autocommit_mode: False | server @@session.autocommit: 0
+INNODB_TRX after the app's SELECT: ((9, 'RUNNING'),)
+app's granted metadata locks on lab.t2: (('SHARED_READ', 'TRANSACTION', 'GRANTED'),)
+
+blocker query output while the ALTER waits:
+   {'OBJECT_SCHEMA': 'lab', 'OBJECT_NAME': 't2', 'ddl_pid': 10, 'blocker_pid': 9, 'blocker_lock': 'SHARED_READ', 'blocker_command': 'Sleep', 'blocker_trx_started': datetime.datetime(2026, 11, 24, 11, 10, 2), 'blocker_trx_age_s': 1}
+ALTER result with the default-settings PyMySQL session idle: {'r': 'error 1205', 'secs': 4.0}

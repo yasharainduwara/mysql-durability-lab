@@ -1,0 +1,38 @@
+### run A: writer threads ON (8.0/8.4 default)
+initialised /var/lib/mysql-lab/data
+settings              : innodb_flush_log_at_trx_commit=0 sync_binlog=1 extra=[]
+client acknowledged   : 6413
+source rows           : 6413
+replica rows          : 6413
+source gtid_executed  : 83b4d733-e750-11f1-bf5a-02fc00000001:1-6417
+replica gtid_executed : 83b4d733-e750-11f1-bf5a-02fc00000001:1-6417
+GTID sets identical   : True
+CHECKSUM TABLE src/rep: 3234703541 / 3234703541
+ids on replica only   : [] (0 rows)
+replica IO/SQL errors : '' / ''
+
+### run B: --innodb-log-writer-threads=OFF (9.1+ default below 32 logical CPUs)
+initialised /var/lib/mysql-lab/data
+settings              : innodb_flush_log_at_trx_commit=0 sync_binlog=1 extra=['--innodb-log-writer-threads=OFF']
+client acknowledged   : 6426
+source rows           : 5321
+replica rows          : 6427
+source gtid_executed  : 9697360a-e750-11f1-a6ad-02fc00000001:1-6431
+replica gtid_executed : 9697360a-e750-11f1-a6ad-02fc00000001:1-6431
+GTID sets identical   : True
+CHECKSUM TABLE src/rep: 2658478917 / 3960539817
+ids on replica only   : [5322, 5323, 5324, 5325, 5326, 5327, 5328, 5329, 5330, 5331] ... (1106 rows)
+replica IO/SQL errors : '' / ''
+
+### control: trx_commit=1
+initialised /var/lib/mysql-lab/data
+settings              : innodb_flush_log_at_trx_commit=1 sync_binlog=1 extra=[]
+client acknowledged   : 3949
+source rows           : 3949
+replica rows          : 3949
+source gtid_executed  : a862abb7-e750-11f1-89c9-02fc00000001:1-3953
+replica gtid_executed : a862abb7-e750-11f1-89c9-02fc00000001:1-3953
+GTID sets identical   : True
+CHECKSUM TABLE src/rep: 3237345637 / 3237345637
+ids on replica only   : [] (0 rows)
+replica IO/SQL errors : "Error reconnecting to source 'repl@127.0.0.1:3307'. This was attempt 2/1000, with a delay of 1 seconds between attempts. Message: Can't connect to MySQL server on '127.0.0.1:3307' (111)" / ''

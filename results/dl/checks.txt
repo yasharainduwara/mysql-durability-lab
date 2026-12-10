@@ -1,0 +1,28 @@
+lock_deadlocks metric: (('lock_deadlocks', 'enabled'),)
+innodb_print_all_deadlocks default: 0
+
+session A = pid 9, session B = pid 10
+
+(a) data_locks joined on THREAD_ID:
+   pid 10 ('X,REC_NOT_GAP', 'GRANTED', '25')
+   pid 10 ('S,REC_NOT_GAP', 'WAITING', '25')
+
+(b) data_locks joined on ENGINE_TRANSACTION_ID:
+   {'trx_id': 1307, 'owner_pid': 9, 'OBJECT_NAME': 't', 'INDEX_NAME': 'PRIMARY', 'LOCK_MODE': 'X,REC_NOT_GAP', 'LOCK_STATUS': 'GRANTED', 'LOCK_DATA': '25', 'recorded_on_thread_of_pid': 10}
+   {'trx_id': 1308, 'owner_pid': 10, 'OBJECT_NAME': 't', 'INDEX_NAME': 'PRIMARY', 'LOCK_MODE': 'S,REC_NOT_GAP', 'LOCK_STATUS': 'WAITING', 'LOCK_DATA': '25', 'recorded_on_thread_of_pid': 10}
+
+(c) sys.innodb_lock_waits:
+   {'waiting_pid': 10, 'waiting_query': 'INSERT INTO lab.t VALUES (25, 25, 0)', 'waiting_lock_mode': 'S,REC_NOT_GAP', 'blocking_pid': 9, 'blocking_query': None, 'blocking_lock_mode': 'X,REC_NOT_GAP', 'sql_kill_blocking_connection': 'KILL 9'}
+
+B's insert after A commits: {'sql': 'INSERT INTO lab.t VALUES (25, 25, 0)', 'ok': False, 'errno': 1062, 'err': "Duplicate entry '25' for key 't.PRIMARY'", 'secs': 0.51}
+
+logging test results: {'B': {'sql': 'INSERT INTO lab.t VALUES (37, 37, 0)', 'ok': False, 'errno': 1213, 'err': 'Deadlock found when trying to get lock; try restarting transaction', 'secs': 0.002}, 'A': {'sql': 'INSERT INTO lab.t VALUES (33, 33, 0)', 'ok': True, 'secs': 0.302}}
+
+error log lines added by one deadlock with innodb_print_all_deadlocks=ON: 42
+    TRANSACTION 1312, ACTIVE 0 sec inserting
+    mysql tables in use 1, locked 1
+    LOCK WAIT 3 lock struct(s), heap size 1128, 2 row lock(s)
+    MySQL thread id 11, OS thread handle 139687039555264, query id 52 localhost root update
+    INSERT INTO lab.t VALUES (33, 33, 0)
+    RECORD LOCKS space id 2 page no 4 n bits 80 index PRIMARY of table `lab`.`t` trx id 1312 lock_mode X locks gap before rec
+deadlocks counted by lock_deadlocks so far: 1

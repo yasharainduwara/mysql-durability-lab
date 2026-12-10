@@ -1,0 +1,45 @@
+== innodb_flush_log_at_trx_commit=1 sync_binlog=1  commits=1000  wall=1.69s
+   1946 fsync #innodb_redo/#ib_redoN
+   1000 fdatasync binlog.NNNNNN
+     62 fsync #ib_16384_0.dblwr
+     55 fsync undo_001
+     52 fsync undo_002
+     13 fsync mysql.ibd
+      1 fsync lab/s.ibd
+      1 fsync ibdata1
+
+== innodb_flush_log_at_trx_commit=1 sync_binlog=0  commits=1000  wall=1.34s
+   1790 fsync #innodb_redo/#ib_redoN
+    100 fsync #ib_16384_0.dblwr
+     99 fsync undo_001
+     98 fsync undo_002
+      2 fsync lab/s.ibd
+
+== innodb_flush_log_at_trx_commit=2 sync_binlog=1  commits=1000  wall=1.14s
+   1000 fdatasync binlog.NNNNNN
+    100 fsync #ib_16384_0.dblwr
+     99 fsync undo_001
+     97 fsync undo_002
+      5 fsync lab/s.ibd
+      5 fsync #innodb_redo/#ib_redoN
+      3 fsync mysql.ibd
+      1 fsync ibdata1
+      1 fsync #innodb_redo/#ib_redoN_tmp
+      1 fsync #innodb_redo
+
+== innodb_flush_log_at_trx_commit=2 sync_binlog=0  commits=1000  wall=0.85s
+     50 fsync undo_002
+     50 fsync #ib_16384_0.dblwr
+     47 fsync undo_001
+      2 fsync lab/s.ibd
+      1 fsync #innodb_redo/#ib_redoN
+
+== innodb_flush_log_at_trx_commit=0 sync_binlog=0  commits=1000  wall=0.23s
+    100 fsync #ib_16384_0.dblwr
+     90 fsync undo_002
+     88 fsync undo_001
+      7 fsync lab/s.ibd
+      3 fsync #innodb_redo/#ib_redoN
+      1 fsync mysql.ibd
+      1 fsync ibdata1
+

@@ -1,0 +1,7 @@
+server: /usr/sbin/mysqld  Ver 8.0.46-0ubuntu0.24.04.5 for Linux on x86_64 ((Ubuntu))
+{'trx': 1, 'binlog': 1, 'commits': 3000, 'redo_fsyncs': 3771, 'binlog_sync_ops': 3000, 'secs': 1.85, 'commits_per_sec': 1623, 'us_per_commit': 616}
+{'trx': 1, 'binlog': 0, 'commits': 3000, 'redo_fsyncs': 3665, 'binlog_sync_ops': 0, 'secs': 1.41, 'commits_per_sec': 2131, 'us_per_commit': 469}
+{'trx': 2, 'binlog': 1, 'commits': 3000, 'redo_fsyncs': 13, 'binlog_sync_ops': 3000, 'secs': 1.41, 'commits_per_sec': 2128, 'us_per_commit': 470}
+{'trx': 2, 'binlog': 0, 'commits': 3000, 'redo_fsyncs': 3, 'binlog_sync_ops': 0, 'secs': 0.54, 'commits_per_sec': 5547, 'us_per_commit': 180}
+{'trx': 0, 'binlog': 1, 'commits': 3000, 'redo_fsyncs': 4, 'binlog_sync_ops': 3000, 'secs': 1.08, 'commits_per_sec': 2781, 'us_per_commit': 360}
+{'trx': 0, 'binlog': 0, 'commits': 3000, 'redo_fsyncs': 4, 'binlog_sync_ops': 0, 'secs': 0.48, 'commits_per_sec': 6242, 'us_per_commit': 160}
