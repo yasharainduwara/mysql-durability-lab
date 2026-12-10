@@ -31,10 +31,10 @@ Results in `results/` are the raw output behind each post (2 vCPU / 7 GB cloud V
 
 Reproduces, on a single Linux host:
 
-1. **Experiment 1** — SIGKILL mysqld mid-workload under every `innodb_flush_log_at_trx_commit` × `sync_binlog`
+1. **Experiment 1** - SIGKILL mysqld mid-workload under every `innodb_flush_log_at_trx_commit` × `sync_binlog`
    combination; compare client-acknowledged commits vs InnoDB rows vs binary-log rows vs `gtid_executed`.
-2. **Experiment 2** — the same crash with a live GTID replica attached; compare row counts, GTID sets and checksums.
-3. **Experiment 3** — attribute every `fsync`/`fdatasync` mysqld issues during commits to the file it targets,
+2. **Experiment 2** - the same crash with a live GTID replica attached; compare row counts, GTID sets and checksums.
+3. **Experiment 3** - attribute every `fsync`/`fdatasync` mysqld issues during commits to the file it targets,
    plus commit latency per setting.
 
 ## Requirements
