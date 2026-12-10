@@ -80,7 +80,7 @@ sudo ./strace_by_file.sh 2 1 1000
 Power loss is not simulated (see Experiment 3 for the inference and its limits); single writer only; 9.x not run.
 
 
-## Part 2 — metadata lock pile-ups
+## Part 2 - metadata lock pile-ups
 
 ```bash
 sudo python3 lab.py init                      # once; Part 2 reuses the same lab instance
@@ -98,7 +98,7 @@ Each run: 16 autocommit readers; at ~2 s an `app` session runs `BEGIN; SELECT ..
 at ~4 s the ALTER starts from an admin session; the idle transaction ends 10 s after the ALTER starts.
 
 
-## Part 3 — replication lag forensics
+## Part 3 - replication lag forensics
 
 Topology on one host: source `:3307` <- TCP proxy `:3309` (inside `repl_lab.py`) <- replica `:3308`, GTID auto-position.
 Ground truth: the source writes `REPLACE INTO lab.hb VALUES (1, NOW(6))` every 100 ms; on the replica, lag = `NOW(6) - ts`.
@@ -114,7 +114,7 @@ python3 repl_summary.py results/repl/blackhole.json 2                        # t
 ```
 
 
-## Part 4 — history list length and purge lag
+## Part 4 - history list length and purge lag
 
 Workload: two threads updating a 1,000-row table, plus a job queue (insert at one end, `SELECT ... ORDER BY id LIMIT 1` + `DELETE` at the other).
 A probe samples history list length (`INNODB_METRICS.trx_rseg_history_len`), undo file sizes, query latency and throughput every 0.5 s.
@@ -132,7 +132,7 @@ sudo python3 hll_checks.py                          # diagnostics: INNODB_TRX cu
 ```
 
 
-## Part 5 — deadlocks, gap locks and data_locks
+## Part 5 - deadlocks, gap locks and data_locks
 
 Scripted sessions on `lab.t (id INT PRIMARY KEY, k INT, v INT, KEY ix_k (k))` with rows id = k = 10..100, capturing
 `performance_schema.data_locks` after each step, plus an upsert concurrency benchmark.
@@ -151,7 +151,7 @@ sudo python3 dl_checks.py    # THREAD_ID vs ENGINE_TRANSACTION_ID attribution, s
 ```
 
 
-## Part 6 — redo log capacity, checkpoint age and crash recovery
+## Part 6 - redo log capacity, checkpoint age and crash recovery
 
 8 threads of random 20-row updates on `lab.big` (2M rows, ~0.5 GB, 2 GiB buffer pool), sampled every 0.5 s:
 commits/s, slowest transaction, checkpoint age (`Innodb_redo_log_current_lsn - Innodb_redo_log_checkpoint_lsn`),
@@ -175,7 +175,7 @@ A stall window is a 0.5 s sample below 25% of the run's median commits/s. Single
 recovery times were measured with redo and data in the OS page cache.
 
 
-## Part 7 — online DDL on a busy table
+## Part 7 - online DDL on a busy table
 
 `lab.big (id INT PK, v INT, k INT, pad CHAR(100))`, 2M rows (~284 MB), 2 GiB buffer pool, 1 GiB redo.
 Load: 8 writer threads (autocommit `UPDATE ... SET v = v + 1 WHERE id = <random>`) + 2 reader threads (PK SELECT);
