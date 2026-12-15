@@ -111,6 +111,7 @@ sudo python3 repl_lab.py --scenario big_update --tail 40                     # 1
 sudo python3 repl_lab.py --scenario sleepy_trx --tail 5 --sample-ms 20       # transaction left open 15 s
 # each prints one JSON line (pipe through `grep '^{'` to drop the init message)
 python3 repl_summary.py results/repl/blackhole.json 2                        # timeline, every 2 s
+python3 repl_charts.py                                                       # charts -> results/charts/*.png
 ```
 
 
@@ -128,6 +129,7 @@ sudo python3 hll_lab.py --blocker snapshot --block-at 20 --block-until 80 --tail
 sudo python3 hll_lab.py --blocker rr --block-at 20 --block-until 80 --tail 60 --max-undo 10485760
 # each prints one JSON line (pipe through `grep '^{'`)
 python3 hll_summary.py results/hll/rr.json 10      # timeline every 10 s
+python3 hll_chart.py                                # chart -> results/charts/hll.png
 sudo python3 hll_checks.py                          # diagnostics: INNODB_TRX culprit query, InnoDB status, statement history
 ```
 
