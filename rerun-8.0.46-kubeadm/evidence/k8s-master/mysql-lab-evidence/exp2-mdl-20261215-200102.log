@@ -1,0 +1,63 @@
+
+==================================================================
+ EXP 2 - Metadata lock pile-up behind an idle transaction
+ host: k8s-master (192.168.126.129)   user: ubuntu   2026-12-15 20:01:02 +0530
+ MySQL 8.0.46 MySQL Community Server - GPL   server_id=1
+==================================================================
++---------------------------+------+
+| lock_wait_timeout_seconds | days |
++---------------------------+------+
+|                  31536000 |  365 |
++---------------------------+------+
+
+--- Session 1: BEGIN; SELECT ... ; then goes idle without COMMIT ---
+
+--- Session 2: ALTER TABLE lab.t_mdl ADD COLUMN ...  (needs an exclusive metadata lock) ---
+
+--- Sessions 3-7: plain SELECT COUNT(*) FROM lab.t_mdl ---
+
+--- Processlist ---
++----+---------+------+---------------------------------+-----------------------------------------------+
+| ID | COMMAND | TIME | STATE                           | query                                         |
++----+---------+------+---------------------------------+-----------------------------------------------+
+| 18 | Sleep   |    7 |                                 | NULL                                          |
+| 19 | Query   |    5 | Waiting for table metadata lock | ALTER TABLE lab.t_mdl ADD COLUMN c1797345064  |
+| 20 | Query   |    3 | Waiting for table metadata lock | SELECT COUNT(*) FROM lab.t_mdl                |
+| 21 | Query   |    3 | Waiting for table metadata lock | SELECT COUNT(*) FROM lab.t_mdl                |
+| 22 | Query   |    3 | Waiting for table metadata lock | SELECT COUNT(*) FROM lab.t_mdl                |
+| 23 | Query   |    3 | Waiting for table metadata lock | SELECT COUNT(*) FROM lab.t_mdl                |
+| 24 | Query   |    3 | Waiting for table metadata lock | SELECT COUNT(*) FROM lab.t_mdl                |
++----+---------+------+---------------------------------+-----------------------------------------------+
+
+--- performance_schema.metadata_locks on lab.t_mdl ---
++------+-------------------+---------------+-------------+
+| conn | LOCK_TYPE         | LOCK_DURATION | LOCK_STATUS |
++------+-------------------+---------------+-------------+
+|   18 | SHARED_READ       | TRANSACTION   | GRANTED     |
+|   19 | SHARED_UPGRADABLE | TRANSACTION   | GRANTED     |
+|   19 | EXCLUSIVE         | TRANSACTION   | PENDING     |
+|   20 | SHARED_READ       | TRANSACTION   | PENDING     |
+|   21 | SHARED_READ       | TRANSACTION   | PENDING     |
+|   22 | SHARED_READ       | TRANSACTION   | PENDING     |
+|   23 | SHARED_READ       | TRANSACTION   | PENDING     |
+|   24 | SHARED_READ       | TRANSACTION   | PENDING     |
++------+-------------------+---------------+-------------+
+
+--- Who is blocking the ALTER (sys.schema_table_lock_waits) ---
++-------------+------------------------------------------+--------------+--------------------+------------------------------+
+| waiting_pid | waiting_query                            | blocking_pid | blocking_lock_type | sql_kill_blocking_connection |
++-------------+------------------------------------------+--------------+--------------------+------------------------------+
+|          19 | ALTER TABLE lab.t_mdl ADD COLUMN c179734 |           18 | SHARED_READ        | KILL 18                      |
+|          19 | ALTER TABLE lab.t_mdl ADD COLUMN c179734 |           19 | SHARED_UPGRADABLE  | KILL 19                      |
++-------------+------------------------------------------+--------------+--------------------+------------------------------+
+
+--- KILL 18  (the idle transaction) ---
+ALTER output:
+--------------
+ALTER TABLE lab.t_mdl ADD COLUMN c1797345064 INT
+--------------
+
+Query OK, 0 rows affected
+Records: 0  Duplicates: 0  Warnings: 0
+
+Bye

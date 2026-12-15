@@ -1,0 +1,39 @@
+
+==================================================================
+ EXP 0 - Lab environment
+ host: k8s-master (192.168.126.129)   user: ubuntu   2026-12-15 19:56:37 +0530
+ MySQL 8.0.46 MySQL Community Server - GPL   server_id=1
+==================================================================
+
+--- Binary install (tarball, not apt) ---
+lrwxrwxrwx 1 root root 46 Dec 15 19:18 /usr/local/mysql -> /usr/local/mysql-8.0.46-linux-glibc2.28-x86_64
+/usr/local/mysql/bin/mysqld  Ver 8.0.46 for Linux on x86_64 (MySQL Community Server - GPL)
+
+--- Service ---
+● mysqld.service - MySQL 8.0.46 (binary tarball install)
+     Loaded: loaded (/etc/systemd/system/mysqld.service; enabled; preset: enabled)
+     Active: active (running) since Tue 2026-12-15 19:52:54 +0530; 3min 43s ago
+ Invocation: 29f7b8c61de141ad8dbf2332172bc88d
+
+--- Source (this server) ---
++------------+-----------+-------------+-------------+----------+-------+---------------+
+| @@hostname | @@version | @@server_id | @@gtid_mode | redo_MiB | flush | @@sync_binlog |
++------------+-----------+-------------+-------------+----------+-------+---------------+
+| k8s-master | 8.0.46    |           1 | ON          | 100.0000 |     1 |             1 |
++------------+-----------+-------------+-------------+----------+-------+---------------+
+
+--- Replica (remote) ---
++------------+-----------+-------------+-------------+
+| @@hostname | @@version | @@server_id | @@read_only |
++------------+-----------+-------------+-------------+
+| k8s-worker | 8.0.46    |           2 |           1 |
++------------+-----------+-------------+-------------+
+                  Source_Host: 192.168.126.129
+           Replica_IO_Running: Yes
+          Replica_SQL_Running: Yes
+        Seconds_Behind_Source: 0
+
+--- Kubernetes nodes these VMs belong to ---
+NAME         STATUS   ROLES           AGE   VERSION   INTERNAL-IP       EXTERNAL-IP   OS-IMAGE           KERNEL-VERSION             CONTAINER-RUNTIME
+k8s-master   Ready    control-plane   30d   v1.37.2   192.168.126.129   <none>        Ubuntu 26.04 LTS   7.0.0-43-generic (amd64)   containerd://2.2.2
+k8s-worker   Ready    worker          30d   v1.37.2   192.168.126.128   <none>        Ubuntu 26.04 LTS   7.0.0-43-generic (amd64)   containerd://2.2.2

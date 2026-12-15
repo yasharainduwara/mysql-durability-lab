@@ -1,0 +1,62 @@
+
+==================================================================
+ EXP 1 - kill -9 under every flush / sync_binlog combination
+ host: k8s-master (192.168.126.129)   user: ubuntu   2026-12-15 19:57:26 +0530
+ MySQL 8.0.46 MySQL Community Server - GPL   server_id=1
+==================================================================
+
+--- Run f1_s1_195726 : innodb_flush_log_at_trx_commit=1  sync_binlog=1 ---
+kill -9 21912   (mysqld)
+acked=402  source=403  replica=403  restart=9.6s
+
+--- Run f1_s0_195748 : innodb_flush_log_at_trx_commit=1  sync_binlog=0 ---
+kill -9 23746   (mysqld)
+acked=1015  source=1015  replica=1015  restart=4.0s
+
+--- Run f2_s1_195800 : innodb_flush_log_at_trx_commit=2  sync_binlog=1 ---
+kill -9 23963   (mysqld)
+acked=1449  source=1449  replica=1449  restart=4.0s
+
+--- Run f2_s0_195812 : innodb_flush_log_at_trx_commit=2  sync_binlog=0 ---
+kill -9 24113   (mysqld)
+acked=4959  source=4959  replica=4959  restart=4.6s
+
+--- Run f0_s1_195851 : innodb_flush_log_at_trx_commit=0  sync_binlog=1 ---
+kill -9 24253   (mysqld)
+acked=1504  source=1505  replica=1505  restart=4.6s
+
+--- Run f0_s0_195908 : innodb_flush_log_at_trx_commit=0  sync_binlog=0 ---
+kill -9 24639   (mysqld)
+acked=4141  source=4141  replica=4141  restart=4.1s
+
+--- Summary (rows) ---
+flush sync_binlog      acked     source    replica   acked-lost   replica-only
+1     1                  402        403        403            0              0
+1     0                 1015       1015       1015            0              0
+2     1                 1449       1449       1449            0              0
+2     0                 4959       4959       4959            0              0
+0     1                 1504       1505       1505            0              0
+0     0                 4141       4141       4141            0              0
+
+--- GTID sets after the last run ---
++------------+----------------------------------------------+
+| host       | gtid_executed                                |
++------------+----------------------------------------------+
+| k8s-master | 4574ef31-f88e-11f1-b999-000c2954b801:1-20304 |
++------------+----------------------------------------------+
++------------+--------------------------------------------------------------------------------------+
+| host       | gtid_executed                                                                        |
++------------+--------------------------------------------------------------------------------------+
+| k8s-worker | 4574ef31-f88e-11f1-b999-000c2954b801:1-20304,
+50d9a3eb-f890-11f1-a025-000c2932c206:1 |
++------------+--------------------------------------------------------------------------------------+
+
+--- Crash recovery lines from /var/log/mysql/error.log (last run) ---
+2026-12-15T14:29:02.667958Z 0 [System] [MY-010229] [Server] Starting XA crash recovery...
+2026-12-15T14:29:02.724338Z 0 [System] [MY-010232] [Server] XA crash recovery finished.
+2026-12-15T14:29:02.894947Z 0 [System] [MY-011323] [Server] X Plugin ready for connections. Bind-address: '::' port: 33060, socket: /tmp/mysqlx.sock
+2026-12-15T14:29:02.896021Z 0 [System] [MY-010931] [Server] /usr/local/mysql/bin/mysqld: ready for connections. Version: '8.0.46'  socket: '/var/run/mysqld/mysqld.sock'  port: 3306  MySQL Community Server - GPL.
+2026-12-15T14:29:19.811797Z 0 [System] [MY-010229] [Server] Starting XA crash recovery...
+2026-12-15T14:29:19.858427Z 0 [System] [MY-010232] [Server] XA crash recovery finished.
+2026-12-15T14:29:20.030624Z 0 [System] [MY-011323] [Server] X Plugin ready for connections. Bind-address: '::' port: 33060, socket: /tmp/mysqlx.sock
+2026-12-15T14:29:20.031385Z 0 [System] [MY-010931] [Server] /usr/local/mysql/bin/mysqld: ready for connections. Version: '8.0.46'  socket: '/var/run/mysqld/mysqld.sock'  port: 3306  MySQL Community Server - GPL.

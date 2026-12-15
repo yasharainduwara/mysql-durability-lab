@@ -1,0 +1,50 @@
+
+==================================================================
+ EXP 4 - One idle SELECT vs the InnoDB history list
+ host: k8s-master (192.168.126.129)   user: ubuntu   2026-12-15 20:06:47 +0530
+ MySQL 8.0.46 MySQL Community Server - GPL   server_id=1
+==================================================================
+(preparing lab: 1 table(s) x 200000 rows - one-time setup)
+
+--- Baseline ---
+History list length: 3
++-------------------------+------------------------+
+| @@transaction_isolation | @@innodb_purge_threads |
++-------------------------+------------------------+
+| REPEATABLE-READ         |                      4 |
++-------------------------+------------------------+
+
+--- Idle session: SET autocommit=0; SELECT ...;  (never commits - like a driver with autocommit off) ---
++------+-----------+---------------------+---------------------+------------------+
+| conn | trx_state | trx_started         | trx_isolation_level | trx_is_read_only |
++------+-----------+---------------------+---------------------+------------------+
+|   42 | RUNNING   | 2026-12-15 20:07:04 | REPEATABLE READ     |                0 |
++------+-----------+---------------------+---------------------+------------------+
+
+--- Write load: sysbench oltp_update_non_index, 8 threads, 120s  (history list every 15 s) ---
+  t+15s  History list length: 7628
+  t+30s  History list length: 15101
+  t+45s  History list length: 22161
+  t+60s  History list length: 29768
+  t+75s  History list length: 37019
+  t+90s  History list length: 44431
+  t+105s  History list length: 51901
+    transactions:                        58806  (489.96 per sec.)
+    queries:                             58806  (489.96 per sec.)
+  t+120s  History list length: 58830
+
+--- Still open ---
++------+-----------+---------------------+--------------+
+| conn | trx_state | trx_started         | open_seconds |
++------+-----------+---------------------+--------------+
+|   42 | RUNNING   | 2026-12-15 20:07:04 |          123 |
++------+-----------+---------------------+--------------+
+History list length: 58830
+
+--- KILL 42 (the idle session) - purge resumes ---
+  +5s  History list length: 0
+  +10s  History list length: 0
+  +15s  History list length: 0
+  +20s  History list length: 0
+  +25s  History list length: 0
+  +30s  History list length: 0

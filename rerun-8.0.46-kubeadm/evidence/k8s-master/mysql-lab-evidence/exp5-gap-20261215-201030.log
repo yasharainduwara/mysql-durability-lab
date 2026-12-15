@@ -1,0 +1,106 @@
+
+==================================================================
+ EXP 5 - Deadlock over rows that don't exist
+ host: k8s-master (192.168.126.129)   user: ubuntu   2026-12-15 20:10:30 +0530
+ MySQL 8.0.46 MySQL Community Server - GPL   server_id=1
+==================================================================
++-------------------------+
+| @@transaction_isolation |
++-------------------------+
+| REPEATABLE-READ         |
++-------------------------+
++----+
+| id |
++----+
+| 10 |
+| 20 |
+| 30 |
++----+
+
+--- t+4s  A: SELECT ... WHERE id=15 FOR UPDATE   B: SELECT ... WHERE id=16 FOR UPDATE   (0 rows each) ---
++------+--------+-----------+-----------+-------------+-----------+
+| conn | trx    | LOCK_TYPE | LOCK_MODE | LOCK_STATUS | LOCK_DATA |
++------+--------+-----------+-----------+-------------+-----------+
+|   74 | 167284 | TABLE     | IX        | GRANTED     | NULL      |
+|   74 | 167284 | RECORD    | X,GAP     | GRANTED     | 20        |
+|   75 | 167285 | TABLE     | IX        | GRANTED     | NULL      |
+|   75 | 167285 | RECORD    | X,GAP     | GRANTED     | 20        |
++------+--------+-----------+-----------+-------------+-----------+
+
+--- t+8s  A: INSERT VALUES (15)  -> waits for B's gap lock ---
++------+--------+-----------+------------------------+-------------+-----------+
+| conn | trx    | LOCK_TYPE | LOCK_MODE              | LOCK_STATUS | LOCK_DATA |
++------+--------+-----------+------------------------+-------------+-----------+
+|   74 | 167284 | TABLE     | IX                     | GRANTED     | NULL      |
+|   74 | 167284 | RECORD    | X,GAP                  | GRANTED     | 20        |
+|   74 | 167284 | RECORD    | X,GAP,INSERT_INTENTION | WAITING     | 20        |
+|   75 | 167285 | TABLE     | IX                     | GRANTED     | NULL      |
+|   75 | 167285 | RECORD    | X,GAP                  | GRANTED     | 20        |
++------+--------+-----------+------------------------+-------------+-----------+
+
+--- t+13s  B: INSERT VALUES (16)  -> deadlock ---
+== Session A ==
+== Session B ==
+SELECT CONNECTION_ID() AS B_conn
+B_conn
+75
+1 row in set
+BEGIN
+Query OK, 0 rows affected
+SELECT id FROM lab.t_gap WHERE id=16 FOR UPDATE
+Empty set
+INSERT INTO lab.t_gap VALUES (16)
+ERROR 1213 (40001) at line 2: Deadlock found when trying to get lock; try restarting transaction
+
+--- SHOW ENGINE INNODB STATUS - LATEST DETECTED DEADLOCK ---
+LATEST DETECTED DEADLOCK
+------------------------
+2026-12-15 20:10:40 140002927806144
+*** (1) TRANSACTION:
+TRANSACTION 167284, ACTIVE 10 sec inserting
+mysql tables in use 1, locked 1
+LOCK WAIT 3 lock struct(s), heap size 1128, 2 row lock(s)
+MySQL thread id 74, OS thread handle 140003588896448, query id 59396 localhost root update
+INSERT INTO lab.t_gap VALUES (15)
+
+*** (1) HOLDS THE LOCK(S):
+RECORD LOCKS space id 6 page no 4 n bits 72 index PRIMARY of table `lab`.`t_gap` trx id 167284 lock_mode X locks gap before rec
+Record lock, heap no 3 PHYSICAL RECORD: n_fields 3; compact format; info bits 0
+ 0: len 4; hex 80000014; asc     ;;
+ 1: len 6; hex 000000028d6d; asc      m;;
+ 2: len 7; hex 81000000b6011d; asc        ;;
+
+
+*** (1) WAITING FOR THIS LOCK TO BE GRANTED:
+RECORD LOCKS space id 6 page no 4 n bits 72 index PRIMARY of table `lab`.`t_gap` trx id 167284 lock_mode X locks gap before rec insert intention waiting
+Record lock, heap no 3 PHYSICAL RECORD: n_fields 3; compact format; info bits 0
+ 0: len 4; hex 80000014; asc     ;;
+ 1: len 6; hex 000000028d6d; asc      m;;
+ 2: len 7; hex 81000000b6011d; asc        ;;
+
+
+*** (2) TRANSACTION:
+TRANSACTION 167285, ACTIVE 9 sec inserting
+mysql tables in use 1, locked 1
+LOCK WAIT 3 lock struct(s), heap size 1128, 2 row lock(s)
+MySQL thread id 75, OS thread handle 140003589953216, query id 59400 localhost root update
+INSERT INTO lab.t_gap VALUES (16)
+
+*** (2) HOLDS THE LOCK(S):
+RECORD LOCKS space id 6 page no 4 n bits 72 index PRIMARY of table `lab`.`t_gap` trx id 167285 lock_mode X locks gap before rec
+Record lock, heap no 3 PHYSICAL RECORD: n_fields 3; compact format; info bits 0
+ 0: len 4; hex 80000014; asc     ;;
+ 1: len 6; hex 000000028d6d; asc      m;;
+ 2: len 7; hex 81000000b6011d; asc        ;;
+
+
+*** (2) WAITING FOR THIS LOCK TO BE GRANTED:
+RECORD LOCKS space id 6 page no 4 n bits 72 index PRIMARY of table `lab`.`t_gap` trx id 167285 lock_mode X locks gap before rec insert intention waiting
+Record lock, heap no 3 PHYSICAL RECORD: n_fields 3; compact format; info bits 0
+ 0: len 4; hex 80000014; asc     ;;
+ 1: len 6; hex 000000028d6d; asc      m;;
+ 2: len 7; hex 81000000b6011d; asc        ;;
+
+*** WE ROLL BACK TRANSACTION (2)
+------------
+TRANSACTIONS

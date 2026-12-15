@@ -1,0 +1,71 @@
+
+==================================================================
+ EXP 6 - Redo log capacity: 100 MiB vs 1 GiB
+ host: k8s-master (192.168.126.129)   user: ubuntu   2026-12-15 20:18:18 +0530
+ MySQL 8.0.46 MySQL Community Server - GPL   server_id=1
+==================================================================
+
+--- innodb_redo_log_capacity = 100 MiB  (SET PERSIST, survives the crash below) ---
++----------+
+| redo_MiB |
++----------+
+| 100.0000 |
++----------+
++----------------------------------+-----------+
+| Variable_name                    | Value     |
++----------------------------------+-----------+
+| Innodb_redo_log_capacity_resized | 104857600 |
++----------------------------------+-----------+
+sysbench oltp_write_only: 16 threads, 120s
+    transactions:                        28203  (234.82 per sec.)
+    queries:                             169218 (1408.93 per sec.)
+         min:                                   11.38
+         avg:                                   68.09
+         max:                                 1357.33
+         99th percentile:                      282.25
+
+crash under load at 100 MiB:
+kill -9 29562   (mysqld)
+restart + crash recovery until ready: 13.4 s
+2026-12-15T14:51:02.494526Z 1 [Note] [MY-012551] [InnoDB] Database was not shutdown normally!
+2026-12-15T14:51:02.494560Z 1 [Note] [MY-012552] [InnoDB] Starting crash recovery.
+2026-12-15T14:51:02.497000Z 1 [Note] [MY-013086] [InnoDB] Starting to parse redo log at lsn = 574777877, whereas checkpoint_lsn = 574778266 and start_lsn = 574777856
+2026-12-15T14:51:04.271483Z 1 [Note] [MY-012532] [InnoDB] Applying a batch of 4620 redo log records ...
+2026-12-15T14:51:05.930348Z 1 [Note] [MY-012535] [InnoDB] Apply batch completed!
+2026-12-15T14:51:13.125222Z 0 [System] [MY-010232] [Server] XA crash recovery finished.
+
+--- innodb_redo_log_capacity = 1024 MiB  (SET PERSIST, survives the crash below) ---
++-----------+
+| redo_MiB  |
++-----------+
+| 1024.0000 |
++-----------+
++----------------------------------+------------+
+| Variable_name                    | Value      |
++----------------------------------+------------+
+| Innodb_redo_log_capacity_resized | 1073741824 |
++----------------------------------+------------+
+sysbench oltp_write_only: 16 threads, 120s
+    transactions:                        28020  (233.40 per sec.)
+    queries:                             168120 (1400.41 per sec.)
+         min:                                   10.17
+         avg:                                   68.52
+         max:                                  369.84
+         99th percentile:                      164.45
+
+crash under load at 1024 MiB:
+kill -9 31193   (mysqld)
+restart + crash recovery until ready: 26.1 s
+2026-12-15T14:53:57.394617Z 1 [Note] [MY-012551] [InnoDB] Database was not shutdown normally!
+2026-12-15T14:53:57.394631Z 1 [Note] [MY-012552] [InnoDB] Starting crash recovery.
+2026-12-15T14:53:57.397364Z 1 [Note] [MY-013086] [InnoDB] Starting to parse redo log at lsn = 644110380, whereas checkpoint_lsn = 644110555 and start_lsn = 644110336
+2026-12-15T14:54:03.859323Z 1 [Note] [MY-012532] [InnoDB] Applying a batch of 6670 redo log records ...
+2026-12-15T14:54:08.939895Z 1 [Note] [MY-012535] [InnoDB] Apply batch completed!
+2026-12-15T14:54:21.105487Z 0 [System] [MY-010232] [Server] XA crash recovery finished.
+
+--- Restore default (100 MiB) ---
++----------+
+| redo_MiB |
++----------+
+| 100.0000 |
++----------+

@@ -1,0 +1,47 @@
+
+==================================================================
+ EXP 7 - "Instant" ADD COLUMN that rebuilds the table
+ host: k8s-master (192.168.126.129)   user: ubuntu   2026-12-15 20:29:38 +0530
+ MySQL 8.0.46 MySQL Community Server - GPL   server_id=1
+==================================================================
+
+--- Table size and row versions ---
++-----------+
+| row_count |
++-----------+
+|   1000000 |
++-----------+
++------------------+--------------------+
+| NAME             | TOTAL_ROW_VERSIONS |
++------------------+--------------------+
+| lab_inst/sbtest1 |                  0 |
++------------------+--------------------+
+
+--- ADD COLUMN on a fresh table (no ALGORITHM given) ---
+ALTER TABLE lab_inst.sbtest1 ADD COLUMN x_first INT
+Query OK, 0 rows affected
+Records: 0  Duplicates: 0  Warnings: 0
+  -> elapsed: 0.17 s
+TOTAL_ROW_VERSIONS = 1
+
+--- INSTANT ADD/DROP until the 64 row-version limit ---
+  TOTAL_ROW_VERSIONS = 8
+  TOTAL_ROW_VERSIONS = 16
+  TOTAL_ROW_VERSIONS = 24
+  TOTAL_ROW_VERSIONS = 32
+  TOTAL_ROW_VERSIONS = 40
+  TOTAL_ROW_VERSIONS = 48
+  TOTAL_ROW_VERSIONS = 56
+  TOTAL_ROW_VERSIONS = 64
+
+--- Explicit ALGORITHM=INSTANT is now refused ---
+ALTER TABLE lab_inst.sbtest1 ADD COLUMN x_second INT, ALGORITHM=INSTANT
+ERROR 4092 (HY000) at line 1: Maximum row versions reached for table lab_inst/sbtest1. No more columns can be added or dropped instantly. Please use COPY/INPLACE.
+  -> elapsed: 0.07 s
+
+--- Same ADD COLUMN without ALGORITHM - no error, no warning ---
+ALTER TABLE lab_inst.sbtest1 ADD COLUMN x_second INT
+Query OK, 0 rows affected
+Records: 0  Duplicates: 0  Warnings: 0
+  -> elapsed: 30.08 s
+TOTAL_ROW_VERSIONS = 0   (back to 0 = the table was rebuilt)
