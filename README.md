@@ -41,7 +41,7 @@ Reproduces, on a single Linux host:
 
 - Linux, root (the scripts start their own `mysqld` as user `mysql` under `/var/lib/mysql-lab*`)
 - MySQL server binaries on `PATH` (tested: 8.0.46, Ubuntu 24.04 package)
-- `pip install pymysql`, `strace`, `bc`
+- `pip install pymysql`, `strace`, `bc` (and `matplotlib` for `repl_charts.py` / `hll_chart.py`, which write PNGs to `results/charts/`)
 - Stop any other mysqld using ports 3307/3308.
 
 ## Run
